@@ -36,7 +36,7 @@ function createDirectionalLight(scene: Scene) {
   const light = new DirectionalLight("light", new Vector3(0.2, -1, 0.2), scene);
   light.position = new Vector3(20, 40, 20);
   light.intensity = 0.7;
-  light.diffuse = new Color3(1, 0, 0);
+  light.diffuse = new Color3(1, 1, 1);
   light.specular = new Color3(0, 1, 0);
   return light;
 }
@@ -51,7 +51,7 @@ function createSpotLight(scene: Scene) {
     scene
   );
   light.intensity = 0.7;
-  light.diffuse = new Color3(1, 0, 0);
+  light.diffuse = new Color3(1, 1, 1);
   light.specular = new Color3(0, 1, 0);
   return light;
 }
@@ -86,6 +86,10 @@ function createShadows(light: DirectionalLight, sphere: Mesh, box: Mesh,  cylind
 
 function createBox(scene:Scene) {
   let box = MeshBuilder.CreateBox("box", {size: 1.5}, scene);
+  var boxMaterial = new StandardMaterial("boxMaterial", scene);
+  box.material = boxMaterial;
+  boxMaterial.diffuseTexture = new Texture("src/assets/crate.png", scene);
+  box.receiveShadows = true;
   box.position.y = 1;
   box.position.x = -4;
   box.position.z = 4;
@@ -98,6 +102,9 @@ function createSphere(scene: Scene) {
     { diameter: 2, segments: 64 },
     scene
   );
+  var sphereMaterial = new StandardMaterial("sphereMaterial", scene);
+  sphere.material = sphereMaterial;
+  sphereMaterial.diffuseTexture = new Texture("src/assets/rock.png", scene);
   sphere.position.y = 1;
   sphere.position._x = 4;
   sphere.position.z = -4;
@@ -106,6 +113,10 @@ function createSphere(scene: Scene) {
 
 function createIco(scene: Scene){
   let ico = MeshBuilder.CreateIcoSphere("ico", {radius: 1, radiusX: 1,radiusY: 1.5,radiusZ:1.5,subdivisions: 32},scene);
+  var icoMaterial = new StandardMaterial("icoMaterial", scene);
+  ico.material = icoMaterial;
+  icoMaterial.diffuseTexture = new Texture("src/assets/rust.jpg", scene);
+  ico.receiveShadows = true;
   ico.position.y = 2;
   ico.position.x = 4;
   ico.position.z = 4;
@@ -119,6 +130,10 @@ function createCylinder(scene: Scene) {
     { diameter: 2, height: 1, tessellation: 32 },
     scene
   );
+  var cylinderMaterial = new StandardMaterial("cylinderMaterial", scene);
+  cylinder.material = cylinderMaterial;
+  cylinderMaterial.diffuseTexture = new Texture("src/assets/fur.jpg", scene);
+  cylinder.receiveShadows = true;
   cylinder.position.y = 1;
   cylinder.position.x = -4;
   cylinder.position.z = -4;
@@ -145,8 +160,9 @@ function CreateWall(scene: Scene) {
   let wall = MeshBuilder.CreatePlane("Wall", { width: 12, height:12 }, scene);
   var wallMaterial = new StandardMaterial("wallMaterial", scene);
   wall.material = wallMaterial;
-  wallMaterial.diffuseColor = new Color3(0.5, 50, 0.5);
- wallMaterial.backFaceCulling = false;
+  wallMaterial.diffuseTexture = new Texture("src/assets/brickwall.jpg", scene);
+  wallMaterial.diffuseColor = new Color3(1, 1, 1);
+  wallMaterial.backFaceCulling = false;
   wall.material =wallMaterial;
   wall.receiveShadows = true;
  
@@ -159,7 +175,8 @@ function CreatSecondWall(scene:Scene){
   let Secondwall = MeshBuilder.CreatePlane("Secondwall", { width: 12, height: 12 }, scene);
   var wallMaterial = new StandardMaterial("wallMaterial", scene);
   Secondwall.material = wallMaterial;
- wallMaterial.diffuseColor = new Color3(50, 50, 0.5);
+  wallMaterial.diffuseTexture = new Texture("src/assets/brickwall.jpg", scene);
+ wallMaterial.diffuseColor = new Color3(1, 1, 1);
   Secondwall.rotation.set(0, Math.PI / 2, Math.PI / 2);
   wallMaterial.backFaceCulling = false;
   Secondwall.material = wallMaterial;
@@ -170,9 +187,12 @@ function CreatSecondWall(scene:Scene){
 }
 function CreateTorus(scene: Scene) {
   let torus = MeshBuilder.CreateTorus("undergroundTorus",
-    { diameter: 2, thickness: 0.35, tessellation: 32 },
+    { diameter: 1, thickness: 0.35, tessellation: 32 },
     scene
   );
+  var torusMaterial = new StandardMaterial("torusMaterial", scene);
+  torus.material = torusMaterial;
+  torus.receiveShadows = true;
   torus.position.x = -3;
   torus.position.y = -2;
   torus.position.z = -3;
@@ -184,6 +204,9 @@ function CreateTorusKnot(scene: Scene) {
     { radius: 0.9, tube: 0.25, radialSegments: 32, tubularSegments: 96, p: 2, q: 3 },
     scene
   );
+  var torusKnotMaterial = new StandardMaterial("torusKnotMaterial", scene);
+  torusKnot.material = torusKnotMaterial;
+  torusKnotMaterial.diffuseTexture = new Texture("src/assets/pretzel.jpg", scene);
   torusKnot.position.x = 3;
   torusKnot.position.y = -2;
   torusKnot.position.z = -3;
@@ -193,9 +216,14 @@ function CreateTorusKnot(scene: Scene) {
 function CreateDisc(scene: Scene) {
 let disc = MeshBuilder.CreateDisc(
     "undergroundDisc",
-    { radius: 1.1, tessellation: 32 },
+    { radius: 1.1, tessellation: 32 , arc: Math.PI * 2, sideOrientation: Mesh.DOUBLESIDE},
     scene
   );
+  var discMaterial = new StandardMaterial("discMaterial", scene);
+  disc.material = discMaterial;
+  discMaterial.diffuseTexture = new Texture("src/assets/DVD.png", scene);
+  disc.material.backFaceCulling = false;
+  disc.receiveShadows = true;
   disc.position.x = -3;
   disc.position.y = -2;
   disc.position.z = 3;
@@ -207,6 +235,10 @@ let capsule = MeshBuilder.CreateCapsule(
     { height: 2, radius: 0.55, tessellation: 32 },
     scene
   );
+  var capsuleMaterial = new StandardMaterial("capsuleMaterial", scene);
+  capsule.material = capsuleMaterial;
+  capsuleMaterial.diffuseTexture = new Texture("src/assets/fire.png", scene);
+  capsule.receiveShadows = true;
   capsule.position.x = 3;
   capsule.position.y = -2;
   capsule.position.z = 3;
