@@ -22,6 +22,10 @@ export interface SceneData {
   wall: Mesh;
   SecondWall: Mesh;
   ico: Mesh;
+  undergroundTorus: Mesh;
+  undergroundTorusKnot: Mesh;
+  undergroundDisc: Mesh;
+  undergroundCapsule: Mesh;
   camera: Camera;
   shadowGenerator: ShadowGenerator;
 }

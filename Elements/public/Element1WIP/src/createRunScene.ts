@@ -13,6 +13,18 @@ let cylinderSpeed: number = 0.01;
 let isoAngle: number = 0.3;
 let isoSpeed: number = 0.01;
 
+let torusAngle: number = 0.3;
+let torusSpeed: number = 0.01;
+
+let torusKnotAngle: number = 0.3;
+let torusKnotSpeed: number = 0.01;
+
+let discAngle: number = 0.3;
+let discSpeed: number = 0.01;
+
+let capsuleAngle: number = 0.3;
+let capsuleSpeed: number = 0.01;
+
 // move light in ellipse and cycle luma
 let lightAngle: number = 0;
 let lightSpeed: number = 0.005;
@@ -44,6 +56,30 @@ export default function createRunScene(runScene: SceneData) {
     const Isocaxis: Vector3 = new Vector3(2,1,3).normalize();
     const Isocquat: Quaternion = Quaternion.RotationAxis(Isocaxis, isoAngle * 2* Math.PI);
 
+    const torusaxis: Vector3 = new Vector3(1, 0, 0).normalize();
+    const torusquat: Quaternion = Quaternion.RotationAxis(
+      torusaxis,
+      torusAngle * 2 * Math.PI
+    );
+
+    const torusKnotaxis: Vector3 = new Vector3(0, 1, 0).normalize();
+    const torusKnotquat: Quaternion = Quaternion.RotationAxis(
+      torusKnotaxis,
+      torusKnotAngle * 2 * Math.PI
+    );
+
+    const discaxis: Vector3 = new Vector3(1, 0, 1).normalize();
+    const discquat: Quaternion = Quaternion.RotationAxis(
+      discaxis,
+      discAngle * 2 * Math.PI
+    );
+
+    const capsuleaxis: Vector3 = new Vector3(1, 0, 0).normalize();
+    const capsulequat: Quaternion = Quaternion.RotationAxis(
+      capsuleaxis,
+      capsuleAngle * 2 * Math.PI
+    );
+
   
   //shape rotation
     runScene.box.rotationQuaternion = quat;
@@ -58,6 +94,23 @@ export default function createRunScene(runScene: SceneData) {
    isoAngle += isoSpeed;
     isoAngle %= 1;
    
+
+   runScene.undergroundTorus.rotationQuaternion = torusquat;
+    torusAngle += torusSpeed;
+    torusAngle %= 1;
+
+    runScene.undergroundTorusKnot.rotationQuaternion = torusKnotquat;
+    torusKnotAngle += torusKnotSpeed;
+    torusKnotAngle %= 1;
+
+    runScene.undergroundDisc.rotationQuaternion = discquat;
+    discAngle += discSpeed;
+    discAngle %= 1;
+
+    runScene.undergroundCapsule.rotationQuaternion = capsulequat;
+    capsuleAngle += capsuleSpeed;
+    capsuleAngle %= 1;
+    
 
     // move light in ellipse  and cycle luma
     runScene.lightSpot.position = new Vector3(

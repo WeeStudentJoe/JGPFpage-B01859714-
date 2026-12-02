@@ -7,6 +7,7 @@ import {
   MeshBuilder,
   Mesh,
   StandardMaterial,
+  Texture,
   HemisphericLight,
   PointLight,
   SpotLight,
@@ -68,10 +69,10 @@ function createHemisphericLight(scene: Scene) {
   return light;
 }
 
-function createShadows(light: DirectionalLight, sphere: Mesh, box: Mesh) {
+function createShadows(light: DirectionalLight, sphere: Mesh, box: Mesh,  cylinder: Mesh,capsule: Mesh, torus: Mesh, torusKnot: Mesh, disc: Mesh) {
   const shadower = new ShadowGenerator(1024, light);
   const shadowmap: any = shadower.getShadowMap();
-  shadowmap.renderList.push(sphere, box);
+  shadowmap.renderList.push(sphere, box, cylinder, capsule, torus, torusKnot, disc);
 
   shadower.setDarkness(0.2);
   shadower.useBlurExponentialShadowMap = true;
@@ -124,6 +125,8 @@ function createCylinder(scene: Scene) {
   return cylinder;
 }
 
+
+
 function createGround(scene: Scene) {
   let ground = MeshBuilder.CreateGround(
     "ground",
@@ -133,14 +136,16 @@ function createGround(scene: Scene) {
   var groundMaterial = new StandardMaterial("groundMaterial", scene);
   groundMaterial.backFaceCulling = false;
   ground.material = groundMaterial;
+  groundMaterial.diffuseTexture = new Texture("src/assets/stonefloor.jpg", scene);
   ground.receiveShadows = true;
   return ground;
 }
 
 function CreateWall(scene: Scene) {
   let wall = MeshBuilder.CreatePlane("Wall", { width: 12, height:12 }, scene);
-
   var wallMaterial = new StandardMaterial("wallMaterial", scene);
+  wall.material = wallMaterial;
+  wallMaterial.diffuseColor = new Color3(0.5, 50, 0.5);
  wallMaterial.backFaceCulling = false;
   wall.material =wallMaterial;
   wall.receiveShadows = true;
@@ -153,15 +158,60 @@ function CreateWall(scene: Scene) {
 function CreatSecondWall(scene:Scene){
   let Secondwall = MeshBuilder.CreatePlane("Secondwall", { width: 12, height: 12 }, scene);
   var wallMaterial = new StandardMaterial("wallMaterial", scene);
+  Secondwall.material = wallMaterial;
+ wallMaterial.diffuseColor = new Color3(50, 50, 0.5);
   Secondwall.rotation.set(0, Math.PI / 2, Math.PI / 2);
- wallMaterial.backFaceCulling = false;
+  wallMaterial.backFaceCulling = false;
   Secondwall.material = wallMaterial;
   Secondwall.receiveShadows = true;
 
   return Secondwall;
   
 }
+function CreateTorus(scene: Scene) {
+  let torus = MeshBuilder.CreateTorus("undergroundTorus",
+    { diameter: 2, thickness: 0.35, tessellation: 32 },
+    scene
+  );
+  torus.position.x = -3;
+  torus.position.y = -2;
+  torus.position.z = -3;
+  return torus;
+}
 
+function CreateTorusKnot(scene: Scene) {
+ let torusKnot = MeshBuilder.CreateTorusKnot("undergroundTorusKnot",
+    { radius: 0.9, tube: 0.25, radialSegments: 32, tubularSegments: 96, p: 2, q: 3 },
+    scene
+  );
+  torusKnot.position.x = 3;
+  torusKnot.position.y = -2;
+  torusKnot.position.z = -3;
+  return torusKnot;
+}
+
+function CreateDisc(scene: Scene) {
+let disc = MeshBuilder.CreateDisc(
+    "undergroundDisc",
+    { radius: 1.1, tessellation: 32 },
+    scene
+  );
+  disc.position.x = -3;
+  disc.position.y = -2;
+  disc.position.z = 3;
+  return disc;
+}
+function CreateCapsule(scene: Scene) {
+let capsule = MeshBuilder.CreateCapsule(
+    "undergroundCapsule",
+    { height: 2, radius: 0.55, tessellation: 32 },
+    scene
+  );
+  capsule.position.x = 3;
+  capsule.position.y = -2;
+  capsule.position.z = 3;
+  return capsule;
+}
 function createArcRotateCamera(scene: Scene) {
   let camAlpha = -Math.PI / 2,
     camBeta = Math.PI / 2.5,
@@ -193,8 +243,12 @@ export default function createStartScene(engine: Engine) {
   let SecondWall = CreatSecondWall(scene);
   let ico = createIco(scene);
   let camera = createArcRotateCamera(scene);
+  let undergroundTorus = CreateTorus(scene);
+  let undergroundTorusKnot = CreateTorusKnot(scene);
+  let undergroundDisc = CreateDisc(scene);
+  let undergroundCapsule = CreateCapsule(scene);
 
-  let shadowGenerator = createShadows(lightDirectional, sphere, box);
+  let shadowGenerator = createShadows(lightDirectional, sphere, box, cylinder, undergroundCapsule, undergroundTorus, undergroundTorusKnot, undergroundDisc);
 
   let that: SceneData = {
     scene,
@@ -209,6 +263,10 @@ export default function createStartScene(engine: Engine) {
     wall,
     SecondWall,
    ico,
+    undergroundTorus,
+    undergroundTorusKnot,
+    undergroundDisc,
+    undergroundCapsule,
     camera,
     shadowGenerator,
   };
