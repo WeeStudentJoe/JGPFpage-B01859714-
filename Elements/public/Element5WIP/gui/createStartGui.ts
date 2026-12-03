@@ -7,7 +7,7 @@ import {
 import * as GUI from "@babylonjs/gui";
 
 import { type GuiData } from "../interfaces";
-import setSceneIndex from "../index";
+import setSceneIndex from "./../index";
 
 function createSceneButton(
   scene: Scene,
