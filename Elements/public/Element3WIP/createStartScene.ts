@@ -76,9 +76,26 @@ function createBox1(scene: Scene) {
   );
   texture.diffuseColor = new Color3(1, 1, 1);
   box.material = texture;
-  new PhysicsAggregate(box, PhysicsShapeType.BOX, {mass: 0.2, restitution:0.1, friction:0.4}, scene);
+  box.scaling = new Vector3(10, 10, 10);
+  new PhysicsAggregate(box, PhysicsShapeType.BOX, {mass: 1, restitution:1, friction:1}, scene);
   return box;
 
+}
+function CreateCylinder(scene: Scene) {
+  let cylinder = MeshBuilder.CreateCylinder(
+    "undergroundCylinder",
+    { height: 2, diameter: 1, tessellation: 32 },
+    scene
+  );
+  cylinder.position.x = 1;
+  cylinder.position.y = 1;
+  cylinder.position.z = 1;
+  cylinder.rotation.x = Math.PI / 2;
+  var cylinderMaterial = new StandardMaterial("cylinderMaterial", scene);
+  cylinder.material = cylinderMaterial;
+  cylinderMaterial.diffuseTexture = new Texture("assets/Rocks_Desert_Diffuse.png", scene);
+  new PhysicsAggregate(cylinder, PhysicsShapeType.CYLINDER, { mass: 1 }, scene);
+  return cylinder;
 }
 
 function createBox2(scene: Scene) {
@@ -219,6 +236,8 @@ export default async function createStartScene(engine: Engine) {
     camera?: ArcRotateCamera;
     box1?:Mesh;
     box2?:Mesh;
+    farmer?:TransformNode;
+    cylinder?:Mesh;
   }  
   
   const that: SceneData = { scene: new Scene(engine) };
@@ -233,6 +252,8 @@ export default async function createStartScene(engine: Engine) {
   that.camera = createArcRotateCamera(that.scene);
   that.box1 = createBox1(that.scene);
   that.box2 = createBox2(that.scene);
+  that.cylinder = CreateCylinder(that.scene);
+
   const assetsManager = addAssets(that.scene, that);
   assetsManager.load();
   return that;
