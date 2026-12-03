@@ -12,7 +12,8 @@
     "@babylonjs/core": "^9.38.0",
     "@babylonjs/havok": "^1.3.14",
     "@babylonjs/inspector": "^9.33.0",
-    "@babylonjs/loaders": "^9.33.0"
+    "@babylonjs/loaders": "^9.33.0",
+    "earcut": "^3.2.4"
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",
