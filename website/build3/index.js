@@ -310692,8 +310692,45 @@ function createArcRotateCamera(scene) {
 }
 function createBox1(scene) {
   let box = MeshBuilder.CreateBox("box", { width: 1, height: 1 }, scene);
-  box.position.x = -1;
-  box.position.y = 3;
+  box.position.x = 4;
+  box.position.y = 1;
+  box.position.z = 1;
+  var texture = new StandardMaterial("reflective", scene);
+  texture.ambientTexture = new Texture("./assets/textures/crate.png", scene);
+  texture.diffuseColor = new Color3(1, 1, 1);
+  box.material = texture;
+  box.scaling = new Vector3(1.5, 1.5, 1.5);
+  new PhysicsAggregate(box, PhysicsShapeType.BOX, { mass: 100, restitution: 1, friction: 10 }, scene);
+  return box;
+}
+function CreateCylinder2(scene) {
+  let cylinder = MeshBuilder.CreateCylinder("undergroundCylinder", { height: 2, diameter: 1, tessellation: 32 }, scene);
+  cylinder.position.x = 1;
+  cylinder.position.y = 1;
+  cylinder.position.z = 1;
+  cylinder.rotation.x = Math.PI / 2;
+  var cylinderMaterial = new StandardMaterial("cylinderMaterial", scene);
+  cylinder.material = cylinderMaterial;
+  cylinderMaterial.diffuseTexture = new Texture("assets/nature/gLTF/Bark_DeadTree.png", scene);
+  new PhysicsAggregate(cylinder, PhysicsShapeType.CYLINDER, { mass: 50 }, scene);
+  return cylinder;
+}
+function createSphere(scene) {
+  let sphere = MeshBuilder.CreateSphere("sphere", { diameter: 1 }, scene);
+  sphere.position.x = 4;
+  sphere.position.y = 1;
+  sphere.position.z = 0;
+  sphere.scaling = new Vector3(2, 2, 2);
+  var sphereMaterial = new StandardMaterial("sphereMaterial", scene);
+  sphere.material = sphereMaterial;
+  sphereMaterial.diffuseTexture = new Texture("assets/nature/gLTF/Rocks_Desert_Diffuse.png", scene);
+  new PhysicsAggregate(sphere, PhysicsShapeType.SPHERE, { mass: 200, restitution: 0.1, friction: 10 }, scene);
+  return sphere;
+}
+function createBox2(scene) {
+  let box = MeshBuilder.CreateBox("box", { width: 1, height: 1 }, scene);
+  box.position.x = -0.7;
+  box.position.y = 1;
   box.position.z = 1;
   var texture = new StandardMaterial("reflective", scene);
   texture.ambientTexture = new Texture("./assets/textures/crate.png", scene);
@@ -310702,10 +310739,10 @@ function createBox1(scene) {
   new PhysicsAggregate(box, PhysicsShapeType.BOX, { mass: 0.2, restitution: 0.1, friction: 0.4 }, scene);
   return box;
 }
-function createBox2(scene) {
+function createBox3(scene) {
   let box = MeshBuilder.CreateBox("box", { width: 1, height: 1 }, scene);
   box.position.x = -0.7;
-  box.position.y = 5;
+  box.position.y = 1;
   box.position.z = 1;
   var texture = new StandardMaterial("reflective", scene);
   texture.ambientTexture = new Texture("./assets/textures/crate.png", scene);
@@ -310785,6 +310822,9 @@ async function createStartScene(engine) {
   that.camera = createArcRotateCamera(that.scene);
   that.box1 = createBox1(that.scene);
   that.box2 = createBox2(that.scene);
+  that.box3 = createBox3(that.scene);
+  that.cylinder = CreateCylinder2(that.scene);
+  that.sphere = createSphere(that.scene);
   const assetsManager = addAssets(that.scene, that);
   assetsManager.load();
   return that;

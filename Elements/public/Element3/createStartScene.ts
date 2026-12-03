@@ -22,6 +22,7 @@ import {
 } from "@babylonjs/core";
 import type { SceneData } from "./interfaces";
 
+
 function createLight(scene: Scene) {
   const light = new HemisphericLight("light", new Vector3(0, 1, 0), scene);
   light.intensity = 0.7;
@@ -32,16 +33,16 @@ function createGround(scene: Scene) {
   let ground = MeshBuilder.CreateGround(
     "ground",
     { width: 16, height: 16 },
-    scene,
+    scene
   );
-
-  // Create a static box shape.
-  let groundAggregate = new PhysicsAggregate(
-    ground,
-    PhysicsShapeType.BOX,
-    { mass: 0 },
-    scene,
-  );
+  var groundMaterial = new StandardMaterial("groundMaterial", scene);
+  ground.material = groundMaterial;
+  groundMaterial.diffuseTexture = new Texture(
+    "./assets/nature/gLTF/Rocks_Diffuse.png",
+    scene
+  );  
+    // Create a static box shape.
+  let groundAggregate = new PhysicsAggregate(ground, PhysicsShapeType.BOX, { mass: 0 }, scene);
   return groundAggregate;
 }
 
@@ -56,7 +57,7 @@ function createArcRotateCamera(scene: Scene) {
     camBeta,
     camDist,
     camTarget,
-    scene,
+    scene
   );
   camera.attachControl(true);
   return camera;
@@ -64,68 +65,98 @@ function createArcRotateCamera(scene: Scene) {
 
 function createBox1(scene: Scene) {
   let box = MeshBuilder.CreateBox("box", { width: 1, height: 1 }, scene);
-  box.position.x = -1;
-  box.position.y = 3;
+  box.position.x = 4;
+  box.position.y = 1;
   box.position.z = 1;
 
   var texture = new StandardMaterial("reflective", scene);
-  texture.ambientTexture = new Texture("./assets/textures/wood.jpg", scene);
+  texture.ambientTexture = new Texture(
+    "./assets/textures/crate.png",
+    scene
+  );
   texture.diffuseColor = new Color3(1, 1, 1);
   box.material = texture;
-  let box1Aggregate = new PhysicsAggregate(
-    box,
-    PhysicsShapeType.BOX,
-    { mass: 0.2, restitution: 0.1, friction: 0.4 },
-    scene,
+  box.scaling = new Vector3(1.5, 1.5, 1.5);
+  new PhysicsAggregate(box, PhysicsShapeType.BOX, {mass: 100, restitution:1, friction:10}, scene);
+  return box;
+
+}
+function CreateCylinder(scene: Scene) {
+  let cylinder = MeshBuilder.CreateCylinder(
+    "undergroundCylinder",
+    { height: 2, diameter: 1, tessellation: 32 },
+    scene
   );
-  box1Aggregate.body.setCollisionCallbackEnabled(true);
-  return box1Aggregate;
+  cylinder.position.x = 1;
+  cylinder.position.y = 1;
+  cylinder.position.z = 1;
+  cylinder.rotation.x = Math.PI / 2;
+  var cylinderMaterial = new StandardMaterial("cylinderMaterial", scene);
+  cylinder.material = cylinderMaterial;
+  cylinderMaterial.diffuseTexture = new Texture("assets/nature/gLTF/Bark_DeadTree.png", scene);
+  new PhysicsAggregate(cylinder, PhysicsShapeType.CYLINDER, { mass:50 }, scene);
+  return cylinder;
+}
+
+function createSphere(scene: Scene) {
+  let sphere = MeshBuilder.CreateSphere("sphere", { diameter: 1 }, scene);
+  sphere.position.x = 4;
+  sphere.position.y = 1;
+  sphere.position.z = 0;
+  sphere.scaling = new Vector3(2,2,2);
+  var sphereMaterial = new StandardMaterial("sphereMaterial", scene);
+  sphere.material = sphereMaterial;
+  sphereMaterial.diffuseTexture = new Texture("assets/nature/gLTF/Rocks_Desert_Diffuse.png", scene);
+  new PhysicsAggregate(sphere, PhysicsShapeType.SPHERE, { mass: 200, restitution: 0.1, friction: 10 }, scene);
+  return sphere;
 }
 
 function createBox2(scene: Scene) {
   let box = MeshBuilder.CreateBox("box", { width: 1, height: 1 }, scene);
   box.position.x = -0.7;
-  box.position.y = 5;
+  box.position.y = 1;
   box.position.z = 1;
 
   var texture = new StandardMaterial("reflective", scene);
-  texture.ambientTexture = new Texture("./assets/textures/wood.jpg", scene);
+  texture.ambientTexture = new Texture(
+    "./assets/textures/crate.png",
+    scene
+  );
   texture.diffuseColor = new Color3(1, 1, 1);
   box.material = texture;
-  let box2Aggregate = new PhysicsAggregate(
-    box,
-    PhysicsShapeType.BOX,
-    { mass: 0.2, restitution: 0.1, friction: 0.4 },
-    scene,
-  );
-  box2Aggregate.body.setCollisionCallbackEnabled(true);
-  return box2Aggregate;
+  new PhysicsAggregate(box, PhysicsShapeType.BOX, {mass: 0.2, restitution:0.1, friction:0.4}, scene);
+  return box;
 }
 
+
+function createBox3(scene: Scene) {
+  let box = MeshBuilder.CreateBox("box", { width: 1, height: 1 }, scene);
+  box.position.x = -0.7;
+  box.position.y = 1;
+  box.position.z = 1;
+
+  var texture = new StandardMaterial("reflective", scene);
+  texture.ambientTexture = new Texture(
+    "./assets/textures/crate.png",
+    scene
+  );
+  texture.diffuseColor = new Color3(1, 1, 1);
+  box.material = texture;
+  new PhysicsAggregate(box, PhysicsShapeType.BOX, {mass: 0.2, restitution:0.1, friction:0.4}, scene);
+  return box;
+}
 function mergeAndAggregate(mesh: AbstractMesh[], scene: Scene) {
   // Filter meshes with geometry
   const meshesWithGeometry = mesh.filter(
-    (m): m is Mesh => m instanceof Mesh && m.getTotalVertices() > 0,
+    (m): m is Mesh => m instanceof Mesh && m.getTotalVertices() > 0
   );
 
   if (meshesWithGeometry.length > 0) {
     // MergeMeshes bakes world transforms into vertices, so merged mesh stays at origin
-    const mergedMesh = Mesh.MergeMeshes(
-      meshesWithGeometry,
-      true,
-      true,
-      undefined,
-      false,
-      true,
-    );
+    const mergedMesh = Mesh.MergeMeshes(meshesWithGeometry, true, true, undefined, false, true);
     if (mergedMesh) {
       // Position is already baked into vertices - don't transform again
-      new PhysicsAggregate(
-        mergedMesh,
-        PhysicsShapeType.MESH,
-        { mass: 0 },
-        scene,
-      );
+      new PhysicsAggregate(mergedMesh, PhysicsShapeType.MESH, { mass: 0 }, scene);
     }
   }
 }
@@ -137,7 +168,7 @@ function addAssets(scene: Scene, sceneData: SceneData) {
     "tree1 task",
     "",
     "./assets/nature/gltf/",
-    "CommonTree_1.gltf",
+    "CommonTree_1.gltf"
   );
   tree1.onSuccess = function (task) {
     const root = task.loadedMeshes[0];
@@ -145,31 +176,33 @@ function addAssets(scene: Scene, sceneData: SceneData) {
     // tree1
     root!.position = new Vector3(5, 0, 2);
     root!.scaling = new Vector3(0.9, 0.9, 0.9);
-    mergeAndAggregate(task.loadedMeshes, scene);
+    mergeAndAggregate(task.loadedMeshes, scene );
     // Cloned tree1
     tree1Clone!.position = new Vector3(0, 0, 6);
     tree1Clone!.scaling = new Vector3(0.8, 0.8, 0.8);
     // Get clone and all its child meshes as an array
     const cloneMeshes = [tree1Clone!, ...tree1Clone!.getChildMeshes()];
     mergeAndAggregate(cloneMeshes, scene);
+    
   };
 
+ 
   const tree2 = assetsManager.addMeshTask(
     "tree2 task",
     "",
     "./assets/nature/gltf/",
-    "CommonTree_2.gltf",
+    "CommonTree_2.gltf"
   );
   tree2.onSuccess = function (task) {
     const root = task.loadedMeshes[0];
     const tree2Clone = root!.clone("tree1_clone", null);
     root!.position = new Vector3(0, 0, 2);
     root!.scaling = new Vector3(0.85, 0.85, 0.85);
-    mergeAndAggregate(task.loadedMeshes, scene);
+    mergeAndAggregate(task.loadedMeshes, scene );
     // Cloned tree2
     tree2Clone!.position = new Vector3(-5, 0, 6);
     tree2Clone!.scaling = new Vector3(0.9, 0.9, 0.9);
-    // Get clone and all its child meshes as an array
+        // Get clone and all its child meshes as an array
     const cloneMeshes = [tree2Clone!, ...tree2Clone!.getChildMeshes()];
     mergeAndAggregate(cloneMeshes, scene);
   };
@@ -178,27 +211,27 @@ function addAssets(scene: Scene, sceneData: SceneData) {
     "tree3 task",
     "",
     "./assets/nature/gltf/",
-    "CommonTree_3.gltf",
+    "CommonTree_3.gltf"
   );
   tree3.onSuccess = function (task) {
     const root = task.loadedMeshes[0];
     const tree3Clone = root!.clone("tree3_clone", null);
     root!.position = new Vector3(-5, 0, 2);
     root!.scaling = new Vector3(0.9, 0.9, 0.9);
-    mergeAndAggregate(task.loadedMeshes, scene);
+    mergeAndAggregate(task.loadedMeshes, scene );
     // Cloned tree3
     tree3Clone!.position = new Vector3(5, 0, 6);
     tree3Clone!.scaling = new Vector3(0.75, 0.75, 0.75);
-    // Get clone and all its child meshes as an array
+           // Get clone and all its child meshes as an array
     const cloneMeshes = [tree3Clone!, ...tree3Clone!.getChildMeshes()];
-    mergeAndAggregate(cloneMeshes, scene);
+    mergeAndAggregate(cloneMeshes, scene); 
   };
 
-  const farmer: MeshAssetTask = assetsManager.addMeshTask(
+  const farmer:MeshAssetTask = assetsManager.addMeshTask(
     "farmer task",
     "",
     "./assets/men/",
-    "Farmer.gltf",
+    "Farmer.gltf"
   );
   farmer.onSuccess = function (task) {
     const root = task.loadedMeshes[0];
@@ -206,10 +239,10 @@ function addAssets(scene: Scene, sceneData: SceneData) {
     root!.parent = farmerPivot;
     sceneData.farmer = farmerPivot;
     sceneData.farmerIdleAnimation = task.loadedAnimationGroups.find(
-      (animationGroup) => animationGroup.name === "Idle",
+      (animationGroup) => animationGroup.name === "Idle"
     );
     sceneData.farmerWalkAnimation = task.loadedAnimationGroups.find(
-      (animationGroup) => animationGroup.name === "Walk",
+      (animationGroup) => animationGroup.name === "Walk"
     );
     sceneData.farmerIdleAnimation?.start(true);
   };
@@ -218,11 +251,12 @@ function addAssets(scene: Scene, sceneData: SceneData) {
     console.log(
       "task failed",
       task.errorObject.message,
-      task.errorObject.exception,
+      task.errorObject.exception
     );
   });
   return assetsManager;
 }
+
 
 export default async function createStartScene(engine: Engine) {
   interface SceneData {
@@ -230,15 +264,19 @@ export default async function createStartScene(engine: Engine) {
     light?: HemisphericLight;
     ground?: PhysicsAggregate;
     camera?: ArcRotateCamera;
-    box1?: PhysicsAggregate;
-    box2?: PhysicsAggregate;
-  }
-
+    box1?:Mesh;
+    box2?:Mesh;
+    box3?:Mesh;
+    farmer?:TransformNode;
+    cylinder?:Mesh;
+    sphere?:Mesh;
+  }  
+  
   const that: SceneData = { scene: new Scene(engine) };
 
-  const hk = await getHavok();
-  that.scene.enablePhysics(new Vector3(0, -9.81, 0), new HavokPlugin(true, hk));
-
+    const hk = await getHavok();
+    that.scene.enablePhysics(new Vector3(0, -9.81, 0), new HavokPlugin(true, hk));
+  
   //that.scene.debugLayer.show();
 
   that.light = createLight(that.scene);
@@ -246,6 +284,10 @@ export default async function createStartScene(engine: Engine) {
   that.camera = createArcRotateCamera(that.scene);
   that.box1 = createBox1(that.scene);
   that.box2 = createBox2(that.scene);
+  that.box3 = createBox3(that.scene);
+  that.cylinder = CreateCylinder(that.scene);
+  that.sphere = createSphere(that.scene);
+
   const assetsManager = addAssets(that.scene, that);
   assetsManager.load();
   return that;

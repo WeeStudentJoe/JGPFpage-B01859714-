@@ -1,5 +1,5 @@
 import "@babylonjs/loaders/glTF/2.0";
-
+  // Apply material for visibility
 import {
   Scene,
   Vector3,
@@ -12,14 +12,17 @@ import {
   Color3,
 } from "@babylonjs/core";
 import type { SceneData } from "./interfaces";
+import { setText } from "./gui";
 
-export function createCharacterController(sceneData: SceneData) {
+export function createCharacterController(sceneData: SceneData): () => boolean {
   const scene = sceneData.scene;
   // Character state machine
   let characterState = "ON_GROUND";
   const inAirSpeed = 8.0;
   const onGroundSpeed = 10;
-  const jumpHeight = 1.5;
+  const normalJumpHeight = 1.5;
+  let jumpHeight = normalJumpHeight;
+  let isJumpBoosted = false;
   const characterGravity = new Vector3(0, -18, 0);
   
   // Input tracking
@@ -40,7 +43,7 @@ export function createCharacterController(sceneData: SceneData) {
   );
   displayCapsule.position = new Vector3(0, h / 2, 0);
   
-  // Apply material for visibility
+ 
   const capsuleMat = new StandardMaterial("capsuleMat", scene);
   capsuleMat.diffuseColor = new Color3(0.8, 0.2, 0.2);
   capsuleMat.emissiveColor = new Color3(0.3, 0.1, 0.1);
@@ -141,6 +144,10 @@ export function createCharacterController(sceneData: SceneData) {
   // Sync visual mesh with physics controller every frame
   scene.onBeforeRenderObservable.add(() => {
     const position = characterController.getPosition();
+    setText(`Player's X: ${position.x.toFixed(2)}`, 3);
+    setText(`Player's Z: ${position.z.toFixed(2)}`, 4);
+    setText(`Player's Y: ${position.y.toFixed(2)}`, 5);
+
     //displayCapsule.position.copyFrom(position);
 
     const farmer = sceneData.farmer;
@@ -219,4 +226,10 @@ export function createCharacterController(sceneData: SceneData) {
         break;
     }
   });
+
+  return () => {
+    isJumpBoosted = !isJumpBoosted;
+    jumpHeight = isJumpBoosted ? normalJumpHeight + 3 : normalJumpHeight;
+    return isJumpBoosted;
+  };
 }

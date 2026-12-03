@@ -310707,6 +310707,9 @@ function createLight(scene) {
 }
 function createGround(scene) {
   let ground = MeshBuilder.CreateGround("ground", { width: 16, height: 16 }, scene);
+  var groundMaterial = new StandardMaterial("groundMaterial", scene);
+  ground.material = groundMaterial;
+  groundMaterial.diffuseTexture = new Texture("./assets/nature/gLTF/Rocks_Diffuse.png", scene);
   let groundAggregate = new PhysicsAggregate(ground, PhysicsShapeType.BOX, { mass: 0 }, scene);
   return groundAggregate;
 }
@@ -310722,7 +310725,7 @@ function createBox1(scene) {
   box.position.y = 3;
   box.position.z = 1;
   var texture = new StandardMaterial("reflective", scene);
-  texture.ambientTexture = new Texture("./assets/textures/wood.jpg", scene);
+  texture.ambientTexture = new Texture("./assets/textures/crate.png", scene);
   texture.diffuseColor = new Color3(1, 1, 1);
   box.material = texture;
   let box1Aggregate = new PhysicsAggregate(box, PhysicsShapeType.BOX, { mass: 0.2, restitution: 0.1, friction: 0.4 }, scene);
@@ -310735,7 +310738,7 @@ function createBox2(scene) {
   box.position.y = 5;
   box.position.z = 1;
   var texture = new StandardMaterial("reflective", scene);
-  texture.ambientTexture = new Texture("./assets/textures/wood.jpg", scene);
+  texture.ambientTexture = new Texture("./assets/textures/crate.png", scene);
   texture.diffuseColor = new Color3(1, 1, 1);
   box.material = texture;
   let box2Aggregate = new PhysicsAggregate(box, PhysicsShapeType.BOX, { mass: 0.2, restitution: 0.1, friction: 0.4 }, scene);
@@ -322064,138 +322067,6 @@ init_flowGraphEventReferenceBlock();
 init_flowGraphDelayReferenceBlock();
 init_flowGraphObjectReferenceBlock();
 init_flowGraphUnsupportedInteractivityBlock();
-// createCharacterController.ts
-function createCharacterController(sceneData) {
-  const scene = sceneData.scene;
-  let characterState = "ON_GROUND";
-  const inAirSpeed = 8;
-  const onGroundSpeed = 10;
-  const jumpHeight = 1.5;
-  const characterGravity = new Vector3(0, -18, 0);
-  let keyInput = new Vector3(0, 0, 0);
-  let wantJump = false;
-  let characterOrientation = Quaternion.Identity();
-  let forwardLocalSpace = new Vector3(0, 0, 1);
-  const h = 1.8;
-  const r = 0.6;
-  let displayCapsule = MeshBuilder.CreateCapsule("CharacterDisplay", { height: h, radius: r }, scene);
-  displayCapsule.position = new Vector3(0, h / 2, 0);
-  const capsuleMat = new StandardMaterial("capsuleMat", scene);
-  capsuleMat.diffuseColor = new Color3(0.8, 0.2, 0.2);
-  capsuleMat.emissiveColor = new Color3(0.3, 0.1, 0.1);
-  displayCapsule.material = capsuleMat;
-  displayCapsule.isVisible = false;
-  console.log("Capsule initial position:", displayCapsule.position);
-  let characterController = new PhysicsCharacterController(displayCapsule.position.clone(), { capsuleHeight: h, capsuleRadius: r }, scene);
-  const getDesiredVelocity = function(deltaTime, supportInfo, currentVelocity) {
-    if (characterState === "ON_GROUND" && supportInfo.supportedState !== CharacterSupportedState.SUPPORTED) {
-      characterState = "IN_AIR";
-    } else if (characterState === "IN_AIR" && supportInfo.supportedState === CharacterSupportedState.SUPPORTED) {
-      characterState = "ON_GROUND";
-    }
-    if (characterState === "ON_GROUND" && wantJump) {
-      characterState = "START_JUMP";
-    } else if (characterState === "START_JUMP") {
-      characterState = "IN_AIR";
-    }
-    let upWorld = characterGravity.normalizeToNew();
-    upWorld.scaleInPlace(-1);
-    let forwardWorld = forwardLocalSpace.applyRotationQuaternion(characterOrientation);
-    if (characterState === "IN_AIR") {
-      let desiredVelocity = keyInput.scale(inAirSpeed).applyRotationQuaternion(characterOrientation);
-      let outputVelocity = characterController.calculateMovement(deltaTime, forwardWorld, upWorld, currentVelocity, Vector3.ZeroReadOnly, desiredVelocity, upWorld);
-      outputVelocity.addInPlace(upWorld.scale(-outputVelocity.dot(upWorld)));
-      outputVelocity.addInPlace(upWorld.scale(currentVelocity.dot(upWorld)));
-      outputVelocity.addInPlace(characterGravity.scale(deltaTime));
-      return outputVelocity;
-    } else if (characterState === "ON_GROUND") {
-      let desiredVelocity = keyInput.scale(onGroundSpeed).applyRotationQuaternion(characterOrientation);
-      let outputVelocity = characterController.calculateMovement(deltaTime, forwardWorld, supportInfo.averageSurfaceNormal, currentVelocity, supportInfo.averageSurfaceVelocity, desiredVelocity, upWorld);
-      outputVelocity.subtractInPlace(supportInfo.averageSurfaceVelocity);
-      let inv1k = 0.001;
-      if (outputVelocity.dot(upWorld) > inv1k) {
-        let velLen = outputVelocity.length();
-        outputVelocity.normalizeFromLength(velLen);
-        let horizLen = velLen / supportInfo.averageSurfaceNormal.dot(upWorld);
-        let c = supportInfo.averageSurfaceNormal.cross(outputVelocity);
-        outputVelocity = c.cross(upWorld);
-        outputVelocity.scaleInPlace(horizLen);
-      }
-      outputVelocity.addInPlace(supportInfo.averageSurfaceVelocity);
-      return outputVelocity;
-    } else if (characterState === "START_JUMP") {
-      let u = Math.sqrt(2 * characterGravity.length() * jumpHeight);
-      let curRelVel = currentVelocity.dot(upWorld);
-      return currentVelocity.add(upWorld.scale(u - curRelVel));
-    }
-    return Vector3.Zero();
-  };
-  scene.onBeforeRenderObservable.add(() => {
-    const position = characterController.getPosition();
-    const farmer = sceneData.farmer;
-    if (!farmer)
-      return;
-    farmer.position.set(position.x, position.y - h / 2, position.z);
-    const velocity = characterController.getVelocity();
-    const isMoving = velocity.x * velocity.x + velocity.z * velocity.z > 0.01;
-    const animation = isMoving ? sceneData.farmerWalkAnimation : sceneData.farmerIdleAnimation;
-    if (animation && !animation.isPlaying) {
-      sceneData.farmerIdleAnimation?.stop();
-      sceneData.farmerWalkAnimation?.stop();
-      animation.start(true);
-    }
-    if (isMoving) {
-      farmer.rotationQuaternion = Quaternion.RotationYawPitchRoll(Math.atan2(velocity.x, velocity.z), 0, 0);
-    }
-  });
-  scene.onAfterPhysicsObservable?.add(() => {
-    if (scene.deltaTime === undefined)
-      return;
-    let dt = scene.deltaTime / 1000;
-    if (dt === 0)
-      return;
-    let down = new Vector3(0, -1, 0);
-    let support = characterController.checkSupport(dt, down);
-    let desiredLinearVelocity = getDesiredVelocity(dt, support, characterController.getVelocity());
-    characterController.setVelocity(desiredLinearVelocity);
-    characterController.integrate(dt, support, characterGravity);
-  });
-  scene.onKeyboardObservable.add((kbInfo) => {
-    const key = kbInfo.event.key;
-    switch (kbInfo.type) {
-      case KeyboardEventTypes.KEYDOWN:
-        if (key === "w" || key === "ArrowUp") {
-          keyInput.z = 1;
-        } else if (key === "s" || key === "ArrowDown") {
-          keyInput.z = -1;
-        } else if (key === "a" || key === "ArrowLeft") {
-          keyInput.x = -1;
-        } else if (key === "d" || key === "ArrowRight") {
-          keyInput.x = 1;
-        } else if (key === " ") {
-          wantJump = true;
-        }
-        break;
-      case KeyboardEventTypes.KEYUP:
-        if (key === "w" || key === "s" || key === "ArrowUp" || key === "ArrowDown") {
-          keyInput.z = 0;
-        }
-        if (key === "a" || key === "d" || key === "ArrowLeft" || key === "ArrowRight") {
-          keyInput.x = 0;
-        }
-        if (key === " ") {
-          wantJump = false;
-        }
-        break;
-    }
-  });
-}
-
-// createRunScene.ts
-function createRunScene(runScene) {
-  runScene.scene.onAfterRenderObservable.add(() => {});
-}
-
 // ../../../node_modules/@babylonjs/gui/2D/controls/rectangle.pure.js
 init_tslib_es6();
 
@@ -335674,11 +335545,10 @@ function RegisterNodeRenderGraphGUIBlock() {
 RegisterNodeRenderGraphGUIBlock();
 // gui.ts
 var text1;
-var text2;
 var text3;
 var text4;
-var heading1;
-function createSceneButton(name, index, x, y) {
+var text5;
+function createSceneButton(name, index, x, y, toggleJumpHeight) {
   var button = Button.CreateSimpleButton(name, index);
   button.left = x;
   button.top = y;
@@ -335687,11 +335557,8 @@ function createSceneButton(name, index, x, y) {
   button.color = "white";
   button.cornerRadius = 20;
   button.background = "green";
-  button.onPointerClickObservable.add(function() {
-    console.log("click event");
-    let toggle = button.textBlock.text == "clicked" ? "Click me!" : "clicked";
-    button.textBlock.text = toggle;
-    console.log(toggle);
+  button.onPointerClickObservable.add(() => {
+    button.textBlock.text = toggleJumpHeight() ? "Normal Jump" : "Boost Jump";
   });
   return button;
 }
@@ -335702,13 +335569,14 @@ function createTextBlock(name, index, left, top) {
   text.fontSize = 24;
   text.left = left;
   text.top = top;
-  text.width = "200px";
+  text.width = "100%";
   text.height = "46px";
   text.fontFamily = "Verdana";
   text.textWrapping = true;
   text.highlightColor = "red";
   text.horizontalAlignment = TextBlock.HORIZONTAL_ALIGNMENT_CENTER;
   text.verticalAlignment = TextBlock.VERTICAL_ALIGNMENT_CENTER;
+  text.textHorizontalAlignment = TextBlock.HORIZONTAL_ALIGNMENT_CENTER;
   text.onPointerEnterObservable.add(function() {
     text.isHighlighted = true;
   });
@@ -335717,65 +335585,61 @@ function createTextBlock(name, index, left, top) {
   });
   return text;
 }
-function gui(sceneData) {
+function gui(sceneData, toggleJumpHeight) {
   const scene = sceneData.scene;
   let advancedTexture = AdvancedDynamicTexture.CreateFullscreenUI("myUI", true, scene);
-  let button1 = createSceneButton("button1", "Click Me!", "0px", "0px");
+  let button1 = createSceneButton("button1", "Boost Jump", "0px", "0px", toggleJumpHeight);
   scene.getEngine().setHardwareScalingLevel(1 / window.devicePixelRatio);
   advancedTexture.rootContainer.scaleX = window.devicePixelRatio;
   advancedTexture.rootContainer.scaleY = window.devicePixelRatio;
-  heading1 = createTextBlock("heading1", "Hello World", "1px", "1px");
-  text1 = createTextBlock("text1", "Debug", "1px", "1px");
-  text2 = createTextBlock("text2", "Debug", "1px", "1px");
-  text3 = createTextBlock("text3", "Debug", "1px", "1px");
-  text4 = createTextBlock("text4", "Debug", "1px", "1px");
+  text1 = createTextBlock("text1", "Move the character and see their position", "1px", "1px");
+  text3 = createTextBlock("text3", "Player's X", "1px", "1px");
+  text4 = createTextBlock("text4", "Player's Z", "1px", "1px");
+  text5 = createTextBlock("text5", "Player's Y", "1px", "1px");
   const grid = new Grid;
   grid.addColumnDefinition(100, true);
-  grid.addColumnDefinition(0.25);
-  grid.addColumnDefinition(0.25);
-  grid.addColumnDefinition(0.25);
-  grid.addColumnDefinition(0.25);
+  grid.addColumnDefinition(1);
   grid.addColumnDefinition(100, true);
-  grid.addRowDefinition(50, true);
-  grid.addRowDefinition(50, true);
-  const rect1 = new Rectangle;
-  rect1.background = "#76d56e88";
-  rect1.thickness = 0;
-  rect1.addControl(heading1);
-  const rect2 = new Rectangle;
-  rect2.background = "#60955b88";
-  rect2.thickness = 0;
-  rect2.addControl(button1);
-  const rect3 = new Rectangle;
-  rect3.background = "#76d56e88";
-  rect3.thickness = 0;
-  const rect4 = new Rectangle;
-  rect4.background = "#60955b88";
-  rect4.thickness = 0;
-  const rect5 = new Rectangle;
-  rect5.background = "#76d56e88";
-  rect5.thickness = 0;
-  rect5.addControl(text1);
-  const rect6 = new Rectangle;
-  rect6.background = "#60955b88";
-  rect6.thickness = 0;
-  rect6.addControl(text2);
-  const rect7 = new Rectangle;
-  rect7.background = "#76d56e88";
-  rect7.thickness = 0;
-  rect7.addControl(text3);
-  const rect8 = new Rectangle;
-  rect8.background = "#60955b88";
-  rect8.thickness = 0;
-  rect8.addControl(text4);
-  grid.addControl(rect1, 0, 1);
-  grid.addControl(rect2, 0, 2);
-  grid.addControl(rect3, 0, 3);
-  grid.addControl(rect4, 0, 4);
-  grid.addControl(rect5, 1, 1);
-  grid.addControl(rect6, 1, 2);
-  grid.addControl(rect7, 1, 3);
-  grid.addControl(rect8, 1, 4);
+  grid.addRowDefinition(60, true);
+  grid.addRowDefinition(60, true);
+  const headerGrid = new Grid;
+  headerGrid.addColumnDefinition(1);
+  headerGrid.addColumnDefinition(180, true);
+  headerGrid.addRowDefinition(60, true);
+  button1.width = "160px";
+  headerGrid.addControl(button1, 0, 1);
+  grid.addControl(headerGrid, 0, 1);
+  const positionGrid = new Grid;
+  positionGrid.addColumnDefinition(0.4);
+  positionGrid.addColumnDefinition(0.2);
+  positionGrid.addColumnDefinition(0.2);
+  positionGrid.addColumnDefinition(0.2);
+  positionGrid.addRowDefinition(60, true);
+  text1.fontSize = 16;
+  const panel1 = new Rectangle;
+  panel1.background = "#76d56e88";
+  panel1.thickness = 0;
+  panel1.addControl(text1);
+  positionGrid.addControl(panel1, 0, 0);
+  text3.fontSize = 16;
+  const panel3 = new Rectangle;
+  panel3.background = "#60955b88";
+  panel3.thickness = 0;
+  panel3.addControl(text3);
+  positionGrid.addControl(panel3, 0, 1);
+  text4.fontSize = 16;
+  const panel4 = new Rectangle;
+  panel4.background = "#76d56e88";
+  panel4.thickness = 0;
+  panel4.addControl(text4);
+  positionGrid.addControl(panel4, 0, 2);
+  text5.fontSize = 16;
+  const panel5 = new Rectangle;
+  panel5.background = "#60955b88";
+  panel5.thickness = 0;
+  panel5.addControl(text5);
+  positionGrid.addControl(panel5, 0, 3);
+  grid.addControl(positionGrid, 1, 1);
   advancedTexture.addControl(grid);
   scene.registerBeforeRender(() => {});
 }
@@ -335784,17 +335648,159 @@ function setText(newtext, index) {
     case 1:
       text1.text = newtext;
       break;
-    case 2:
-      text2.text = newtext;
-      break;
     case 3:
       text3.text = newtext;
       break;
     case 4:
       text4.text = newtext;
       break;
+    case 5:
+      text5.text = newtext;
+      break;
     default:
   }
+}
+
+// createCharacterController.ts
+function createCharacterController(sceneData) {
+  const scene = sceneData.scene;
+  let characterState = "ON_GROUND";
+  const inAirSpeed = 8;
+  const onGroundSpeed = 10;
+  const normalJumpHeight = 1.5;
+  let jumpHeight = normalJumpHeight;
+  let isJumpBoosted = false;
+  const characterGravity = new Vector3(0, -18, 0);
+  let keyInput = new Vector3(0, 0, 0);
+  let wantJump = false;
+  let characterOrientation = Quaternion.Identity();
+  let forwardLocalSpace = new Vector3(0, 0, 1);
+  const h = 1.8;
+  const r = 0.6;
+  let displayCapsule = MeshBuilder.CreateCapsule("CharacterDisplay", { height: h, radius: r }, scene);
+  displayCapsule.position = new Vector3(0, h / 2, 0);
+  const capsuleMat = new StandardMaterial("capsuleMat", scene);
+  capsuleMat.diffuseColor = new Color3(0.8, 0.2, 0.2);
+  capsuleMat.emissiveColor = new Color3(0.3, 0.1, 0.1);
+  displayCapsule.material = capsuleMat;
+  displayCapsule.isVisible = false;
+  console.log("Capsule initial position:", displayCapsule.position);
+  let characterController = new PhysicsCharacterController(displayCapsule.position.clone(), { capsuleHeight: h, capsuleRadius: r }, scene);
+  const getDesiredVelocity = function(deltaTime, supportInfo, currentVelocity) {
+    if (characterState === "ON_GROUND" && supportInfo.supportedState !== CharacterSupportedState.SUPPORTED) {
+      characterState = "IN_AIR";
+    } else if (characterState === "IN_AIR" && supportInfo.supportedState === CharacterSupportedState.SUPPORTED) {
+      characterState = "ON_GROUND";
+    }
+    if (characterState === "ON_GROUND" && wantJump) {
+      characterState = "START_JUMP";
+    } else if (characterState === "START_JUMP") {
+      characterState = "IN_AIR";
+    }
+    let upWorld = characterGravity.normalizeToNew();
+    upWorld.scaleInPlace(-1);
+    let forwardWorld = forwardLocalSpace.applyRotationQuaternion(characterOrientation);
+    if (characterState === "IN_AIR") {
+      let desiredVelocity = keyInput.scale(inAirSpeed).applyRotationQuaternion(characterOrientation);
+      let outputVelocity = characterController.calculateMovement(deltaTime, forwardWorld, upWorld, currentVelocity, Vector3.ZeroReadOnly, desiredVelocity, upWorld);
+      outputVelocity.addInPlace(upWorld.scale(-outputVelocity.dot(upWorld)));
+      outputVelocity.addInPlace(upWorld.scale(currentVelocity.dot(upWorld)));
+      outputVelocity.addInPlace(characterGravity.scale(deltaTime));
+      return outputVelocity;
+    } else if (characterState === "ON_GROUND") {
+      let desiredVelocity = keyInput.scale(onGroundSpeed).applyRotationQuaternion(characterOrientation);
+      let outputVelocity = characterController.calculateMovement(deltaTime, forwardWorld, supportInfo.averageSurfaceNormal, currentVelocity, supportInfo.averageSurfaceVelocity, desiredVelocity, upWorld);
+      outputVelocity.subtractInPlace(supportInfo.averageSurfaceVelocity);
+      let inv1k = 0.001;
+      if (outputVelocity.dot(upWorld) > inv1k) {
+        let velLen = outputVelocity.length();
+        outputVelocity.normalizeFromLength(velLen);
+        let horizLen = velLen / supportInfo.averageSurfaceNormal.dot(upWorld);
+        let c = supportInfo.averageSurfaceNormal.cross(outputVelocity);
+        outputVelocity = c.cross(upWorld);
+        outputVelocity.scaleInPlace(horizLen);
+      }
+      outputVelocity.addInPlace(supportInfo.averageSurfaceVelocity);
+      return outputVelocity;
+    } else if (characterState === "START_JUMP") {
+      let u = Math.sqrt(2 * characterGravity.length() * jumpHeight);
+      let curRelVel = currentVelocity.dot(upWorld);
+      return currentVelocity.add(upWorld.scale(u - curRelVel));
+    }
+    return Vector3.Zero();
+  };
+  scene.onBeforeRenderObservable.add(() => {
+    const position = characterController.getPosition();
+    setText(`Player's X: ${position.x.toFixed(2)}`, 3);
+    setText(`Player's Z: ${position.z.toFixed(2)}`, 4);
+    setText(`Player's Y: ${position.y.toFixed(2)}`, 5);
+    const farmer = sceneData.farmer;
+    if (!farmer)
+      return;
+    farmer.position.set(position.x, position.y - h / 2, position.z);
+    const velocity = characterController.getVelocity();
+    const isMoving = velocity.x * velocity.x + velocity.z * velocity.z > 0.01;
+    const animation = isMoving ? sceneData.farmerWalkAnimation : sceneData.farmerIdleAnimation;
+    if (animation && !animation.isPlaying) {
+      sceneData.farmerIdleAnimation?.stop();
+      sceneData.farmerWalkAnimation?.stop();
+      animation.start(true);
+    }
+    if (isMoving) {
+      farmer.rotationQuaternion = Quaternion.RotationYawPitchRoll(Math.atan2(velocity.x, velocity.z), 0, 0);
+    }
+  });
+  scene.onAfterPhysicsObservable?.add(() => {
+    if (scene.deltaTime === undefined)
+      return;
+    let dt = scene.deltaTime / 1000;
+    if (dt === 0)
+      return;
+    let down = new Vector3(0, -1, 0);
+    let support = characterController.checkSupport(dt, down);
+    let desiredLinearVelocity = getDesiredVelocity(dt, support, characterController.getVelocity());
+    characterController.setVelocity(desiredLinearVelocity);
+    characterController.integrate(dt, support, characterGravity);
+  });
+  scene.onKeyboardObservable.add((kbInfo) => {
+    const key = kbInfo.event.key;
+    switch (kbInfo.type) {
+      case KeyboardEventTypes.KEYDOWN:
+        if (key === "w" || key === "ArrowUp") {
+          keyInput.z = 1;
+        } else if (key === "s" || key === "ArrowDown") {
+          keyInput.z = -1;
+        } else if (key === "a" || key === "ArrowLeft") {
+          keyInput.x = -1;
+        } else if (key === "d" || key === "ArrowRight") {
+          keyInput.x = 1;
+        } else if (key === " ") {
+          wantJump = true;
+        }
+        break;
+      case KeyboardEventTypes.KEYUP:
+        if (key === "w" || key === "s" || key === "ArrowUp" || key === "ArrowDown") {
+          keyInput.z = 0;
+        }
+        if (key === "a" || key === "d" || key === "ArrowLeft" || key === "ArrowRight") {
+          keyInput.x = 0;
+        }
+        if (key === " ") {
+          wantJump = false;
+        }
+        break;
+    }
+  });
+  return () => {
+    isJumpBoosted = !isJumpBoosted;
+    jumpHeight = isJumpBoosted ? normalJumpHeight + 3 : normalJumpHeight;
+    return isJumpBoosted;
+  };
+}
+
+// createRunScene.ts
+function createRunScene(runScene) {
+  runScene.scene.onAfterRenderObservable.add(() => {});
 }
 
 // collisions.ts
@@ -335803,10 +335809,6 @@ var collideCB = (collision) => {
 };
 var collideCB1 = (collision) => {
   console.log("collideCB1", collision.collider.transformNode.name, collision.collidedAgainst.transformNode.name);
-  setText(collision.collider.transformNode.name, 1);
-  setText(collision.collidedAgainst.transformNode.name, 2);
-  setText(collision.point.x.toFixed(2), 3);
-  setText(collision.point.z.toFixed(2), 4);
 };
 function setupCollisions(sceneData) {
   const FILTER_GROUP_GROUND = 1;
@@ -335846,9 +335848,9 @@ document.body.appendChild(canvas);
 var eng = new Engine(canvas, true, {}, true);
 async function main() {
   const startScene = await createStartScene(eng);
-  createCharacterController(startScene);
+  const toggleJumpHeight = createCharacterController(startScene);
   setupCollisions(startScene);
-  gui(startScene);
+  gui(startScene, toggleJumpHeight);
   createRunScene(startScene);
   eng.runRenderLoop(() => {
     startScene.scene.render();
