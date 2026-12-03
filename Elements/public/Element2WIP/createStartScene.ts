@@ -1,5 +1,10 @@
 import type { SceneData } from "./interfaces";
+import { Animation } from "@babylonjs/core/Animations/animation";
 import earcut from "earcut";
+import { AdvancedDynamicTexture, Button, Control } from "@babylonjs/gui";
+import { StackPanel } from "@babylonjs/gui/2D/controls/stackPanel";
+import { TextBlock } from "@babylonjs/gui/2D/controls/textBlock";
+import { Slider } from "@babylonjs/gui/2D/controls/sliders/slider";
 
 import {
   ArcRotateCamera,
@@ -23,7 +28,7 @@ import {
  
 } from "@babylonjs/core";
 
-import { AdvancedDynamicTexture, Button, Control } from "@babylonjs/gui";
+
 
 function createTerrain(scene: Scene) {
   //Create large ground for valley environment
@@ -288,6 +293,7 @@ function createTrees(scene: Scene) {
   // nothing returned by this function
 }
 
+
 function CreateCar(scene: Scene)
  {
   //base
@@ -303,7 +309,17 @@ for (let i = 0; i < 20; i++) {
 outline.push(new Vector3(0, 0, 0.1));
 outline.push(new Vector3(-0.3, 0, 0.1));  
 const car = MeshBuilder.ExtrudePolygon("car", { shape: outline, depth: 0.2 }, scene, earcut);
+var carMat = new StandardMaterial("carMat");
+
+car.position.x = -4;
+car.position.y = 0.2;
+car.position.z = 1.8;
+car.rotation.x = -Math.PI / 2;
+car.material = carMat;
 const wheelRB = MeshBuilder.CreateCylinder("wheelRB", { diameter: 0.125, height: 0.05 });
+var wheelMat = new StandardMaterial("wheelMat");
+
+wheelRB.material = wheelMat;
 wheelRB.parent = car;
 wheelRB.position.z = -0.1;
 wheelRB.position.x = -0.2;
@@ -315,47 +331,77 @@ wheelLB.position.y = -0.2 - 0.035;
 const wheelLF = wheelRF.clone("wheelLF");
 wheelLF.position.y = -0.2 - 0.035;
 
- const faceUV: Vector4[] = [];
+
+
+wheelMat.diffuseTexture = new Texture("./assets/textures/wheel.png");
+//  const faceUV: Vector4[] = [];
  const wheelUV: Vector4[] = [];
-faceUV[0] = new Vector4(0, 0.5, 0.38, 1);
-faceUV[2] = new Vector4(0.38, 1, 0, 0.5);
-faceUV[1] = new Vector4(0, 0, 1, 0.5);
+// faceUV[0] = new Vector4(0, 0.5, 0.38, 1);
+// faceUV[2] = new Vector4(0.38, 1, 0, 0.5);
+// faceUV[1] = new Vector4(0, 0, 1, 0.5);
+
 wheelUV[0] = new Vector4(0, 0, 1, 1);
 wheelUV[1] = new Vector4(0, 0.5, 0, 0.5);
 wheelUV[2] = new Vector4(0, 0, 1, 1);
+const animWheel = new Animation("wheelAnimation", "rotation.y", 30, Animation.ANIMATIONTYPE_FLOAT, Animation.ANIMATIONLOOPMODE_CYCLE);
+const wheelKeys = [];
+
+//At the animation key 0, the value of rotation.y is 0
+wheelKeys.push({
+  frame: 0,
+  value: 0,
+});
+
+//At the animation key 30, (after 1 sec since animation fps = 30) the value of rotation.y is 2PI for a complete rotation
+wheelKeys.push({
+  frame: 30,
+  value: 2 * Math.PI,
+});
+
+//set the keys
+animWheel.setKeys(wheelKeys);
+
+//Link this animation to the right back wheel
+wheelRB.animations = [];
+wheelRB.animations.push(animWheel);
+wheelRF.animations = [];
+wheelRF.animations.push(animWheel);
+wheelLB.animations = [];
+wheelLB.animations.push(animWheel);
+wheelLF.animations = [];
+wheelLF.animations.push(animWheel);
+
+//Begin animation - object to animate, first frame, last frame and loop if true
+scene.beginAnimation(wheelRB, 0, 30, true);
+scene.beginAnimation(wheelRF, 0, 30, true);
+scene.beginAnimation(wheelLB, 0, 30, true);
+scene.beginAnimation(wheelLF, 0, 30, true);
+
+const animCar = new Animation("carAnimation", "position.x", 30, Animation.ANIMATIONTYPE_FLOAT, Animation.ANIMATIONLOOPMODE_CYCLE);
+const carKeys = [];
+carKeys.push({
+    frame: 0,
+    value: -4
+});
+carKeys.push({
+    frame: 150,
+    value: 4
+});
+carKeys.push({
+    frame: 110,
+    value: 4
+});
+animCar.setKeys(carKeys);
+car.animations = [];
+car.animations.push(animCar);
+scene.beginAnimation(car, 0, 110, true);
+
+
+
 
 return car;
  }
 
-function CreateStreetLight(scene: Scene,)
- {
-  
- const lampLight = new SpotLight("streetlight", new Vector3(2,0,2),new Vector3(2 ,0, 2), 4, 4, scene);
- lampLight.intensity = 0.5;
- lampLight.diffuse = Color3.Yellow();
-
- const lampShape = [];
- for (let i = 0; i < 20; i++) {
-    lampShape.push(new Vector3(Math.cos(i * Math.PI / 10), Math.sin(i * Math.PI / 10), 0));
-  }
-  lampShape.push(lampShape[0]!); //close shape
-
-const lampPath = [];
-lampPath.push(new Vector3(0, 0, 0));
-lampPath.push(new Vector3(0, 10, 0));
-for (let i = 0; i < 20; i++) {
-    lampPath.push(new Vector3(1 + Math.cos(Math.PI - i * Math.PI / 40), 10 + Math.sin(Math.PI - i * Math.PI / 40), 0));
-}
-lampPath.push(new Vector3(3, 11, 0));
-const lamp = MeshBuilder.ExtrudeShape("lamp", { cap: Mesh.CAP_END, shape: lampShape, path: lampPath, scale: 0.5 });
-lamp.position = new Vector3(2, 0, 2);
-lamp.scaling = new Vector3(0.1, 0.1, 0.1);
-lamp.material = new StandardMaterial("lampMat");
-
-
-return lampLight;
-
- }
 
 function createHemisphericLight(scene: Scene) {
   const light = new HemisphericLight(
@@ -367,7 +413,42 @@ function createHemisphericLight(scene: Scene) {
   light.diffuse = new Color3(1, 1, 1);
   light.specular = new Color3(1, 0.8, 0.8);
   light.groundColor = new Color3(0, 0.2, 0.7);
+
+const adt = AdvancedDynamicTexture.CreateFullscreenUI("UI");
+const panel = new StackPanel();
+panel.width = "220px";
+panel.top = "-50px";
+panel.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_RIGHT;
+panel.verticalAlignment = Control.VERTICAL_ALIGNMENT_BOTTOM;
+adt.addControl(panel);
+const header = new TextBlock();
+header.text = "Night to Day";
+header.height = "30px";
+header.color = "white";
+panel.addControl(header);
+const slider = new Slider();
+slider.minimum = 0;
+slider.maximum = 1;
+slider.borderColor = "black";
+slider.color = "#AAAAAA";
+slider.background = "#white";
+slider.value = 1;
+slider.height = "20px";
+slider.width = "200px";
+panel.addControl(slider);
+slider.onValueChangedObservable.add((value) => {
+    if (light) {
+        light.intensity = value;
+    }
+});
+
+
+
+
   return light;
+
+
+  
 }
 
 async function initializeAudio() {
@@ -457,7 +538,6 @@ export default function createStartScene(engine: Engine) {
   createHouses2(scene, 3);
   createTrees(scene);
   createTerrain(scene);
-  let streetLight = CreateStreetLight(scene);
   let camera = createArcRotateCamera(scene);
   createAudioButton(scene);
 
@@ -467,7 +547,6 @@ export default function createStartScene(engine: Engine) {
     sky,
     lightHemispheric,
     camera,
-    streetLight,
     car,
   };
   return that;

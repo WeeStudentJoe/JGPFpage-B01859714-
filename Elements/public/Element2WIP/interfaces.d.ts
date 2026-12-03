@@ -11,7 +11,6 @@ export interface SceneData {
   scene: Scene;
   ground: Mesh;
   sky: Mesh;
-  streetLight: SpotLight;
   lightHemispheric: HemisphericLight;
   camera: Camera;
   car: Mesh;
