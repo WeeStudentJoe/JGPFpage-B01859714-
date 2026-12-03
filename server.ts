@@ -1,6 +1,7 @@
 import { file } from "bun";
 
 const PORT = 3000;
+const PUBLIC_DIR = `${import.meta.dir}/Elements/public`;
 
 
 
@@ -31,7 +32,7 @@ Bun.serve({
         path = path + "index.html";
     }
 
-    const filePath = `./Elements/public${path}`;
+    const filePath = `${PUBLIC_DIR}${path}`;
     const targetFile = file(filePath);
 
     if (await targetFile.exists()) {
