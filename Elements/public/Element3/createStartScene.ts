@@ -167,7 +167,7 @@ function addAssets(scene: Scene, sceneData: SceneData) {
   const tree1 = assetsManager.addMeshTask(
     "tree1 task",
     "",
-    "./assets/nature/gltf/",
+    "./assets/nature/gLTF/",
     "CommonTree_1.gltf"
   );
   tree1.onSuccess = function (task) {
@@ -190,7 +190,7 @@ function addAssets(scene: Scene, sceneData: SceneData) {
   const tree2 = assetsManager.addMeshTask(
     "tree2 task",
     "",
-    "./assets/nature/gltf/",
+    "./assets/nature/gLTF/",
     "CommonTree_2.gltf"
   );
   tree2.onSuccess = function (task) {
