@@ -33,13 +33,13 @@ function createLight(scene: Scene) {
 function createGround(scene: Scene) {
   let ground = MeshBuilder.CreateGround(
     "ground",
-    { width: 32, height: 32 },
+    { width: 16, height: 16 },
     scene,
   );
   var groundMaterial = new StandardMaterial("groundMaterial", scene);
   ground.material = groundMaterial;
   groundMaterial.diffuseTexture = new Texture(
-    "./scene1/assets/nature/gLTF/Rocks_Diffuse.png",
+    "./assets/nature/gLTF/Rocks_Diffuse.png",
     scene
   );
   // Create a static box shape.
@@ -76,7 +76,7 @@ function createBox1(scene: Scene) {
   box.position.z = 1;
 
   var texture = new StandardMaterial("reflective", scene);
-  texture.ambientTexture = new Texture("./scene1/assets/textures/crate.png", scene);
+  texture.ambientTexture = new Texture("./assets/textures/crate.png", scene);
   texture.diffuseColor = new Color3(1, 1, 1);
   box.material = texture;
   let box1Aggregate = new PhysicsAggregate(
@@ -96,7 +96,7 @@ function createBox2(scene: Scene) {
   box.position.z = 1;
 
   var texture = new StandardMaterial("reflective", scene);
-  texture.ambientTexture = new Texture("./scene1/assets/textures/crate.png", scene);
+  texture.ambientTexture = new Texture("./assets/textures/crate.png", scene);
   texture.diffuseColor = new Color3(1, 1, 1);
   box.material = texture;
   let box2Aggregate = new PhysicsAggregate(
@@ -137,103 +137,74 @@ function mergeAndAggregate(mesh: AbstractMesh[], scene: Scene) {
   }
 }
 
-function CreatePlatform1(scene: Scene) {
-  const platform1 = MeshBuilder.CreateBox(
-    "platform1",
-    { width: 8, height: 1, depth: 5 },
-    scene
-  );
-  platform1.position.x = 5;
-  platform1.position.y = 1;
-  platform1.position.z = -5;
-  var platform1Material = new StandardMaterial("platform1Material", scene);
-  platform1Material.diffuseColor = new Color3(0.2, 0.8, 0.3);
-  platform1Material.emissiveColor = new Color3(0.05, 0.2, 0.08);
-  platform1.material = platform1Material;
-  let platform1Aggregate = new PhysicsAggregate(
-    platform1,
-    PhysicsShapeType.BOX,
-    { mass: 1000, restitution: 0.1, friction: 0.4 },
-    scene,
-  );
-  platform1Aggregate.body.setCollisionCallbackEnabled(true);
-  return platform1Aggregate;
-}
-function CreatePlatform2(scene: Scene) {
-  const platform1 = MeshBuilder.CreateBox(
-    "platform1",
-    { width: 8, height: 2, depth: 5 },
-    scene
-  );
-  platform1.position.x = 5;
-  platform1.position.y = 1;
-  platform1.position.z = 3;
-  var platform1Material = new StandardMaterial("platform1Material", scene);
-  platform1Material.diffuseColor = new Color3(0.2, 0.5, 1);
-  platform1Material.emissiveColor = new Color3(0.05, 0.12, 0.25);
-  platform1.material = platform1Material;
-  let platform1Aggregate = new PhysicsAggregate(
-    platform1,
-    PhysicsShapeType.BOX,
-    { mass: 1000, restitution: 0.1, friction: 0.4 },
-    scene,
-  );
-  platform1Aggregate.body.setCollisionCallbackEnabled(true);
-  return platform1Aggregate;
-}
-
-function CreatePlatform3(scene: Scene) {const platform1 = MeshBuilder.CreateBox(
-    "platform1",
-    { width: 8, height: 4, depth: 5 },
-    scene
-  );
-  platform1.position.x = -5;
-  platform1.position.y = 1;
-  platform1.position.z = 3;
-  var platform1Material = new StandardMaterial("platform1Material", scene);
-  platform1Material.diffuseColor = new Color3(1, 0.25, 0.25);
-  platform1Material.emissiveColor = new Color3(0.25, 0.05, 0.05);
-  platform1.material = platform1Material;
-  let platform1Aggregate = new PhysicsAggregate(
-    platform1,
-    PhysicsShapeType.BOX,
-    { mass: 1000, restitution: 0.1, friction: 0.4 },
-    scene,
-  );
-  platform1Aggregate.body.setCollisionCallbackEnabled(true);
-  return platform1Aggregate;
-}
-
-function CreatePlatform4(scene: Scene) {const platform1 = MeshBuilder.CreateBox(
-    "platform1",
-    { width: 8, height: 5, depth: 5 },
-    scene
-  );
-  platform1.position.x = -5;
-  platform1.position.y = 1;
-  platform1.position.z = -6;
-  var platform1Material = new StandardMaterial("platform1Material", scene);
-  platform1Material.diffuseColor = new Color3(1, 0.75, 0.2);
-  platform1Material.emissiveColor = new Color3(0.25, 0.18, 0.05);
-  platform1.material = platform1Material;
-  let platform1Aggregate = new PhysicsAggregate(
-    platform1,
-    PhysicsShapeType.BOX,
-    { mass: 1000, restitution: 0.1, friction: 0.4 },
-    scene,
-  );
-  platform1Aggregate.body.setCollisionCallbackEnabled(true);
-  return platform1Aggregate;
-}
-
 function addAssets(scene: Scene, sceneData: SceneData) {
   // add fixed scene objects here (mass 0)
   const assetsManager = new AssetsManager(scene);
+  const tree1 = assetsManager.addMeshTask(
+    "tree1 task",
+    "",
+    "./assets/nature/gLTF/",
+    "CommonTree_1.gltf",
+  );
+  tree1.onSuccess = function (task) {
+    const root = task.loadedMeshes[0];
+    const tree1Clone = root!.clone("tree1_clone", null);
+    // tree1
+    root!.position = new Vector3(5, 0, 2);
+    root!.scaling = new Vector3(0.9, 0.9, 0.9);
+    mergeAndAggregate(task.loadedMeshes, scene);
+    // Cloned tree1
+    tree1Clone!.position = new Vector3(0, 0, 6);
+    tree1Clone!.scaling = new Vector3(0.8, 0.8, 0.8);
+    // Get clone and all its child meshes as an array
+    const cloneMeshes = [tree1Clone!, ...tree1Clone!.getChildMeshes()];
+    mergeAndAggregate(cloneMeshes, scene);
+  };
+
+  const tree2 = assetsManager.addMeshTask(
+    "tree2 task",
+    "",
+    "./assets/nature/gLTF/",
+    "CommonTree_2.gltf",
+  );
+  tree2.onSuccess = function (task) {
+    const root = task.loadedMeshes[0];
+    const tree2Clone = root!.clone("tree1_clone", null);
+    root!.position = new Vector3(0, 0, 2);
+    root!.scaling = new Vector3(0.85, 0.85, 0.85);
+    mergeAndAggregate(task.loadedMeshes, scene);
+    // Cloned tree2
+    tree2Clone!.position = new Vector3(-5, 0, 6);
+    tree2Clone!.scaling = new Vector3(0.9, 0.9, 0.9);
+    // Get clone and all its child meshes as an array
+    const cloneMeshes = [tree2Clone!, ...tree2Clone!.getChildMeshes()];
+    mergeAndAggregate(cloneMeshes, scene);
+  };
+
+  const tree3 = assetsManager.addMeshTask(
+    "tree3 task",
+    "",
+    "./assets/nature/gLTF/",
+    "CommonTree_3.gltf",
+  );
+  tree3.onSuccess = function (task) {
+    const root = task.loadedMeshes[0];
+    const tree3Clone = root!.clone("tree3_clone", null);
+    root!.position = new Vector3(-5, 0, 2);
+    root!.scaling = new Vector3(0.9, 0.9, 0.9);
+    mergeAndAggregate(task.loadedMeshes, scene);
+    // Cloned tree3
+    tree3Clone!.position = new Vector3(5, 0, 6);
+    tree3Clone!.scaling = new Vector3(0.75, 0.75, 0.75);
+    // Get clone and all its child meshes as an array
+    const cloneMeshes = [tree3Clone!, ...tree3Clone!.getChildMeshes()];
+    mergeAndAggregate(cloneMeshes, scene);
+  };
 
   const farmer: MeshAssetTask = assetsManager.addMeshTask(
     "farmer task",
     "",
-    "./scene1/assets/men/",
+    "./assets/men/",
     "Farmer.gltf",
   );
   farmer.onSuccess = function (task) {
@@ -273,10 +244,6 @@ export default async function createStartScene(engine: Engine) {
   that.camera = createArcRotateCamera(that.scene);
   that.box1 = createBox1(that.scene);
   that.box2 = createBox2(that.scene);
-  that.platform1 = CreatePlatform1(that.scene);
-  that.platform2 = CreatePlatform2(that.scene);
-  that.platform3 = CreatePlatform3(that.scene);
-  that.platform4 = CreatePlatform4(that.scene);
   const assetsManager = addAssets(that.scene, that);
   assetsManager.load();
   const toggleJumpHeight = createCharacterController(that);
