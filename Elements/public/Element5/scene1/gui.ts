@@ -163,6 +163,6 @@ export function setText(newtext: string, index: number) {
       break;
 
     default:
-    // code block
+
   }
 }

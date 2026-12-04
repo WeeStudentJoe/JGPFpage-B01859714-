@@ -141,14 +141,14 @@ export function createCharacterController(sceneData: SceneData): () => boolean {
     return Vector3.Zero();
   };
 
-  // Sync visual mesh with physics controller every frame
+  
   scene.onBeforeRenderObservable.add(() => {
     const position = characterController.getPosition();
     setText(`Player's X: ${position.x.toFixed(2)}`, 3);
     setText(`Player's Z: ${position.z.toFixed(2)}`, 4);
     setText(`Player's Y: ${position.y.toFixed(2)}`, 5);
 
-    //displayCapsule.position.copyFrom(position);
+    
 
     const farmer = sceneData.farmer;
     if (!farmer) return;
